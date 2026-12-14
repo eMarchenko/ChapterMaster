@@ -637,7 +637,7 @@ global.astartes_trait_dist = [
             98,
         ],
         {
-            "advantage": [
+            "disadvantage": [
                 "Psyker Intolerant",
                 [
                     299,
