@@ -337,7 +337,7 @@ function scr_shoot(weapon_index_position, target_object, target_type, damage_dat
                         var _group_hp_pool = target_object.dudes_num[target_type] * target_object.dudes_hp[target_type];
                         var _absorbed_damage = (final_hit_damage_value > 0) ? (_group_hp_pool / final_hit_damage_value) * damage_per_weapon : shots_fired * damage_per_weapon;
                         damage_remaining = max(0, (shots_fired * damage_per_weapon) - _absorbed_damage);
-                        shots_remaining = round(damage_remaining / damage_per_weapon);
+                        shots_remaining = floor(damage_remaining / damage_per_weapon); // floor: a partial shot must not carry over
                     }
 
                     if (target_object.dudes_num[target_type] - casualties < 0) {
