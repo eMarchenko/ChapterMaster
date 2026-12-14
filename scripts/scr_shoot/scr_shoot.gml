@@ -239,7 +239,7 @@ function scr_shoot(weapon_index_position, target_object, target_type, damage_dat
 
             if ((weapon_index_position >= 0) || (weapon_index_position < -40)) {
                 // Normal shooting
-                var overkill = 0, damage_remaining = 0, shots_remaining = 0;
+                var shots_remaining = 0;
 
                 var that_works = false;
 
@@ -253,7 +253,7 @@ function scr_shoot(weapon_index_position, target_object, target_type, damage_dat
                 }
 
                 if (that_works == true) {
-                    var damage_per_weapon = 0, c = 0, target_armour_value = 0, ap = 0, wii = "";
+                    var damage_per_weapon = 0, c = 0, ap = 0, wii = "";
                     var attack_count_mod = 0;
 
                     if (weapon_index_position >= 0) {
@@ -281,59 +281,19 @@ function scr_shoot(weapon_index_position, target_object, target_type, damage_dat
                         }
                     }
 
-                    target_armour_value = target_object.dudes_ac[target_type];
-
-                    // Calculate final armor value based on armor piercing (AP) rating against target type
-                    if (target_object.dudes_vehicle[target_type]) {
-                        if (armour_pierce == 4) {
-                            target_armour_value = 0;
-                        }
-                        if (armour_pierce == 3) {
-                            target_armour_value = target_armour_value * 2;
-                        }
-                        if (armour_pierce == 2) {
-                            target_armour_value = target_armour_value * 4;
-                        }
-                        if (armour_pierce == 1) {
-                            target_armour_value = target_armour_value * 6;
-                        }
-                    } else {
-                        if (armour_pierce == 4) {
-                            target_armour_value = 0;
-                        }
-                        if (armour_pierce == 3) {
-                            target_armour_value = target_armour_value * 1.5;
-                        }
-                        if (armour_pierce == 2) {
-                            target_armour_value = target_armour_value * 2;
-                        }
-                        if (armour_pierce == 1) {
-                            target_armour_value = target_armour_value * 3;
-                        }
-                    }
-
                     attack_count_mod = max(1, splash[weapon_index_position]);
 
-                    final_hit_damage_value = max(0, damage_per_weapon - target_armour_value); //damage armour reduction
+                    // The first group and every overflow group are resolved by the same helper.
+                    var _hits = resolve_group_hits(damage_per_weapon, armour_pierce, target_object, target_type, shots_fired, attack_count_mod);
+                    final_hit_damage_value = _hits.hit_damage;
+                    c = _hits.total_damage; // New damage
 
-                    final_hit_damage_value *= target_object.dudes_dr[target_type]; //damage_resistance mod
+                    var casualties = _hits.casualties;
+                    var ponies = target_object.dudes_num[target_type];
 
-                    c = shots_fired * final_hit_damage_value; // New damage
-
-                    var casualties, onceh = 0, ponies = 0;
-
-                    casualties = min(floor(c / target_object.dudes_hp[target_type]), shots_fired * attack_count_mod);
-
-                    ponies = target_object.dudes_num[target_type];
-                    if ((target_object.dudes_num[target_type] == 1) && ((target_object.dudes_hp[target_type] - c) <= 0)) {
-                        casualties = 1;
-                    }
-
-                    if (target_object.dudes_num[target_type] - casualties < 0) {
-                        overkill = casualties - target_object.dudes_num[target_type];
-                        damage_remaining = c - (overkill * target_object.dudes_hp[target_type]);
-
-                        shots_remaining = round(damage_remaining / damage_per_weapon);
+                    if (_hits.shots_to_clear < shots_fired) {
+                        // The whole group is wiped out; the shots it did not need carry over to the next group.
+                        shots_remaining = shots_fired - _hits.shots_to_clear;
                     }
 
                     if (target_object.dudes_num[target_type] - casualties < 0) {
@@ -365,9 +325,9 @@ function scr_shoot(weapon_index_position, target_object, target_type, damage_dat
                     }
 
                     var k = 0;
-                    if ((damage_remaining > 0) && (shots_remaining > 0)) {
+                    if (shots_remaining > 0) {
                         repeat (10) {
-                            if ((damage_remaining > 0) && (shots_remaining > 0)) {
+                            if (shots_remaining > 0) {
                                 var godd;
                                 godd = 0;
                                 k = target_type;
@@ -394,65 +354,18 @@ function scr_shoot(weapon_index_position, target_object, target_type, damage_dat
                                 }
 
                                 // Found damage_per_weapon similar target to get the damage
-                                if ((godd > 0) && (damage_remaining > 0) && (shots_remaining > 0)) {
-                                    var a2, b2, c2, target_armour_value2, ap2;
-                                    ap2 = damage_remaining;
-                                    a2 = damage_per_weapon; // Average damage
+                                if ((godd > 0) && (shots_remaining > 0)) {
+                                    var _hits2 = resolve_group_hits(damage_per_weapon, armour_pierce, target_object, godd, shots_remaining, attack_count_mod);
+                                    var casualties2 = min(_hits2.casualties, target_object.dudes_num[godd]);
 
-                                    target_armour_value2 = target_object.dudes_ac[godd];
-                                    if (target_object.dudes_vehicle[godd] == 0) {
-                                        if (ap2 == 1) {
-                                            target_armour_value2 = target_armour_value2 * 3;
-                                        }
-                                        if (ap2 == 2) {
-                                            target_armour_value2 = target_armour_value2 * 2;
-                                        }
-                                        if (ap2 == 3) {
-                                            target_armour_value2 = target_armour_value2 * 1.5;
-                                        }
-                                        if (ap2 == 4) {
-                                            target_armour_value2 = 0;
-                                        }
-                                    }
-                                    if (target_object.dudes_vehicle[godd] == 1) {
-                                        if (ap2 == 1) {
-                                            target_armour_value2 = target_armour_value2 * 6;
-                                        }
-                                        if (ap2 == 2) {
-                                            target_armour_value2 = target_armour_value2 * 4;
-                                        }
-                                        if (ap2 == 3) {
-                                            target_armour_value2 = target_armour_value2 * 2;
-                                        }
-                                    }
-                                    b2 = a2 - target_armour_value2;
-                                    if (b2 <= 0) {
-                                        b2 = 0;
-                                    } // Average after armour
-
-                                    c2 = b2 * shots_remaining; // New damage
-
-                                    var casualties2 = 0;
-                                    var onceh2 = 0;
-                                    var ponies2 = 0;
-                                    if (attack_count_mod <= 1) {
-                                        casualties2 = min(floor(c2 / target_object.dudes_hp[godd]), shots_remaining);
-                                    }
-
-                                    if (attack_count_mod > 1) {
-                                        casualties2 = floor(c2 / target_object.dudes_hp[godd]);
-                                    }
-                                    ponies2 = target_object.dudes_num[godd];
-                                    if ((target_object.dudes_num[godd] == 1) && ((target_object.dudes_hp[godd] - c2) <= 0)) {
-                                        casualties2 = 1;
-                                    }
-                                    if (target_object.dudes_num[godd] < casualties2) {
-                                        casualties2 = target_object.dudes_num[godd];
-                                    }
                                     if (casualties2 < 1) {
                                         casualties2 = 0;
-                                        damage_remaining = 0;
-                                        overkill = 0;
+                                        shots_remaining = 0;
+                                    } else if (casualties2 >= target_object.dudes_num[godd]) {
+                                        // Group wiped out: spend only the shots it needed.
+                                        shots_remaining = max(0, shots_remaining - _hits2.shots_to_clear);
+                                    } else {
+                                        // The budget ran out inside this group.
                                         shots_remaining = 0;
                                     }
 
@@ -468,14 +381,14 @@ function scr_shoot(weapon_index_position, target_object, target_type, damage_dat
                                                 }
                                                 if ((obj_ncombat.dead_ene[iii] == target_object.dudes[godd]) && (found == 0)) {
                                                     found = iii;
-                                                    obj_ncombat.dead_ene_n[obj_ncombat.dead_enemies] += casualties;
+                                                    obj_ncombat.dead_ene_n[found] += casualties2;
                                                 }
                                             }
                                         }
                                         if (found == 0) {
                                             obj_ncombat.dead_enemies += 1;
                                             obj_ncombat.dead_ene[openz] = string(target_object.dudes[godd]);
-                                            obj_ncombat.dead_ene_n[openz] = casualties;
+                                            obj_ncombat.dead_ene_n[openz] = casualties2;
                                         }
 
                                         target_object.dudes_num[godd] -= casualties2;
@@ -508,4 +421,61 @@ function scr_shoot(weapon_index_position, target_object, target_type, damage_dat
     } catch (_exception) {
         ERROR_HANDLER.handle_exception(_exception);
     }
+}
+
+/// @description Resolves a volley of identical shots against one enemy group, applying armour piercing,
+/// armour, damage resistance and splash. Used for the targeted group and for every overkill overflow group.
+/// @param {real} _damage_per_weapon Raw damage of one shot
+/// @param {real} _armour_pierce Weapon AP rating
+/// @param {Id.Instance} _target_object The enemy column
+/// @param {real} _group The group index inside that column
+/// @param {real} _shots Number of shots available
+/// @param {real} _splash Targets one shot can hit (at least 1)
+/// @returns {struct} hit_damage (per shot after armour/resistance), total_damage, casualties (not capped by group size),
+///     shots_to_clear (shots needed to wipe the whole group; _shots + 1 when it cannot be wiped)
+function resolve_group_hits(_damage_per_weapon, _armour_pierce, _target_object, _group, _shots, _splash) {
+    var _armour = _target_object.dudes_ac[_group];
+    if (_target_object.dudes_vehicle[_group]) {
+        if (_armour_pierce == 4) {
+            _armour = 0;
+        } else if (_armour_pierce == 3) {
+            _armour *= 2;
+        } else if (_armour_pierce == 2) {
+            _armour *= 4;
+        } else if (_armour_pierce == 1) {
+            _armour *= 6;
+        }
+    } else {
+        if (_armour_pierce == 4) {
+            _armour = 0;
+        } else if (_armour_pierce == 3) {
+            _armour *= 1.5;
+        } else if (_armour_pierce == 2) {
+            _armour *= 2;
+        } else if (_armour_pierce == 1) {
+            _armour *= 3;
+        }
+    }
+
+    var _hit_damage = max(0, _damage_per_weapon - _armour) * _target_object.dudes_dr[_group];
+    var _total_damage = _shots * _hit_damage;
+    var _hp = _target_object.dudes_hp[_group];
+    var _num = _target_object.dudes_num[_group];
+
+    var _casualties = min(floor(_total_damage / _hp), _shots * _splash);
+    if ((_num == 1) && ((_hp - _total_damage) <= 0)) {
+        _casualties = 1;
+    }
+
+    var _shots_to_clear = _shots + 1;
+    if (_hit_damage > 0) {
+        _shots_to_clear = max(ceil((_num * _hp) / _hit_damage), ceil(_num / _splash));
+    }
+
+    return {
+        hit_damage: _hit_damage,
+        total_damage: _total_damage,
+        casualties: _casualties,
+        shots_to_clear: _shots_to_clear,
+    };
 }
