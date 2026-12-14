@@ -1092,13 +1092,11 @@ function scr_marine_trait_spawning(distribution_set) {
                         }
                     }
                 }
-                if (struct_exists(dist_modifiers, "trial_type")) {
-                    if (struct_exists(dist_modifiers, "recruit_trial")) {
-                        var type_data = dist_modifiers.recruit_trial;
-                        for (var t = 0; t < array_length(type_data); t++) {
-                            if (type_data[t][0] == recruit_world_data.aspirant_trial) {
-                                dist_rate[1] += type_data[t][1];
-                            }
+                if (struct_exists(dist_modifiers, "recruit_trial")) {
+                    var trial_data = dist_modifiers.recruit_trial;
+                    for (var t = 0; t < array_length(trial_data); t++) {
+                        if (trial_data[t][0] == recruit_world_data.aspirant_trial) {
+                            dist_rate[1] += trial_data[t][1];
                         }
                     }
                 }
