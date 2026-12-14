@@ -324,17 +324,23 @@ function pick_target_column(target_type, mode) {
     }
 }
 
+/// @description Returns true if the front column screens (blocks) a shot at the back column.
+/// The larger the back column is relative to the front one, the likelier a shot gets past the screen:
+/// a back column no larger than the front is always screened, the pass chance grows linearly with the
+/// size ratio and is capped at 80%.
+/// @param {real} front_size
+/// @param {real} back_size
+/// @returns {bool}
 function check_column_obstruction(front_size, back_size) {
-    if (back_size < front_size) {
+    if (front_size <= 0) {
+        return false;
+    }
+    if (back_size <= front_size) {
         return true;
-    } else {
-        var _pass_chance = ((back_size / front_size) - 1) * 100;
-        if (irandom_range(1, 100) < min(_pass_chance, 80)) {
-            return true;
-        }
     }
 
-    return false;
+    var _pass_chance = min(((back_size / front_size) - 1) * 100, 80);
+    return irandom_range(1, 100) > _pass_chance;
 }
 
 /// @description Returns a human-readable label for a unit block instance.
