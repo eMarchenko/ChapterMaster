@@ -698,9 +698,10 @@ function find_favoured_training_traits(training_enum) {
             if (_spawn_mod[0] == training_enum) {
                 var _trait_spawn_chance = _spawn_mod[1];
                 var _spawn_percent = (_trait_spawn_chance / _trait_data[1][0]) * -1;
-                if (bool(_trait_spawn_chance)) {
+                // The modifier is added to the roll threshold: a higher threshold makes the trait rarer.
+                if (_trait_spawn_chance > 0) {
                     array_push(disfavoured_traits, _trait_id);
-                } else {
+                } else if (_trait_spawn_chance < 0) {
                     array_push(favoured_traits, _trait_id);
                 }
                 if (_spawn_percent != 0) {
