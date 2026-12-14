@@ -313,7 +313,7 @@ function GarrisonForce(system, planet, type = "garrison") constructor {
                                         _unit = _squad.fetch_member(m);
                                         if (irandom(_unit.weapon_skill) > margin) {
                                             //if _unit "wins" in combat test against weapon skill as this is a cc enagement
-                                            if (irandom(4999) < sqr(_unit.weapon_skill - 35) + _unit.luck) {
+                                            if (irandom(4999) < sqr(max(_unit.weapon_skill + _unit.luck - 45, 0))) {
                                                 //chance _unit does something heroic
                                                 //wonder if luck should be renamed to fate ??
                                                 var alligience = "imperial";
