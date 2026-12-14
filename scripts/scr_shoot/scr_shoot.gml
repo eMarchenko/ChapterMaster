@@ -331,9 +331,11 @@ function scr_shoot(weapon_index_position, target_object, target_type, damage_dat
 
                     if (target_object.dudes_num[target_type] - casualties < 0) {
                         overkill = casualties - target_object.dudes_num[target_type];
-                        damage_remaining = c - (overkill * target_object.dudes_hp[target_type]);
-
-                        shots_remaining = round(damage_remaining / damage_per_weapon);
+                        // Damage and shots left after the whole first group has been wiped out.
+                        var _group_hp_pool = target_object.dudes_num[target_type] * target_object.dudes_hp[target_type];
+                        damage_remaining = max(0, c - _group_hp_pool);
+                        var _shots_consumed = (final_hit_damage_value > 0) ? ceil(_group_hp_pool / final_hit_damage_value) : shots_fired;
+                        shots_remaining = max(0, shots_fired - _shots_consumed);
                     }
 
                     if (target_object.dudes_num[target_type] - casualties < 0) {
@@ -396,7 +398,7 @@ function scr_shoot(weapon_index_position, target_object, target_type, damage_dat
                                 // Found damage_per_weapon similar target to get the damage
                                 if ((godd > 0) && (damage_remaining > 0) && (shots_remaining > 0)) {
                                     var a2, b2, c2, target_armour_value2, ap2;
-                                    ap2 = damage_remaining;
+                                    ap2 = armour_pierce; // The weapon's own AP, not the leftover damage
                                     a2 = damage_per_weapon; // Average damage
 
                                     target_armour_value2 = target_object.dudes_ac[godd];
@@ -429,6 +431,7 @@ function scr_shoot(weapon_index_position, target_object, target_type, damage_dat
                                     if (b2 <= 0) {
                                         b2 = 0;
                                     } // Average after armour
+                                    b2 *= target_object.dudes_dr[godd]; // damage_resistance mod of this group
 
                                     c2 = b2 * shots_remaining; // New damage
 
@@ -454,6 +457,17 @@ function scr_shoot(weapon_index_position, target_object, target_type, damage_dat
                                         damage_remaining = 0;
                                         overkill = 0;
                                         shots_remaining = 0;
+                                    } else {
+                                        // Consume the shared budget so the next group only gets what is left over.
+                                        var _group_cleared = (casualties2 >= target_object.dudes_num[godd]);
+                                        var _shots_used = (b2 > 0) ? ceil((casualties2 * target_object.dudes_hp[godd]) / b2) : shots_remaining;
+                                        shots_remaining = max(0, shots_remaining - _shots_used);
+                                        damage_remaining = max(0, damage_remaining - (casualties2 * target_object.dudes_hp[godd]));
+                                        if (!_group_cleared) {
+                                            // The budget ran out inside this group.
+                                            shots_remaining = 0;
+                                            damage_remaining = 0;
+                                        }
                                     }
 
                                     if ((casualties2 >= 1) && (shots_fired > 0)) {
@@ -468,14 +482,14 @@ function scr_shoot(weapon_index_position, target_object, target_type, damage_dat
                                                 }
                                                 if ((obj_ncombat.dead_ene[iii] == target_object.dudes[godd]) && (found == 0)) {
                                                     found = iii;
-                                                    obj_ncombat.dead_ene_n[obj_ncombat.dead_enemies] += casualties;
+                                                    obj_ncombat.dead_ene_n[found] += casualties2;
                                                 }
                                             }
                                         }
                                         if (found == 0) {
                                             obj_ncombat.dead_enemies += 1;
                                             obj_ncombat.dead_ene[openz] = string(target_object.dudes[godd]);
-                                            obj_ncombat.dead_ene_n[openz] = casualties;
+                                            obj_ncombat.dead_ene_n[openz] = casualties2;
                                         }
 
                                         target_object.dudes_num[godd] -= casualties2;
