@@ -235,9 +235,10 @@ function roll_dice_unit(unit, dices = 1, faces = 6, player_benefit_at = "none") 
             var luck_chance = roll_dice(1, 100);
 
             if (luck_chance <= unit.luck) {
-                if (player_benefit_at == "high" && _roll > (faces / 2)) {
+                // Reroll the unfavourable half of the range only.
+                if (player_benefit_at == "high" && _roll < (faces / 2 + 1)) {
                     _roll = roll_dice(1, faces);
-                } else if (player_benefit_at == "low" && _roll < (faces / 2 + 1)) {
+                } else if (player_benefit_at == "low" && _roll > (faces / 2)) {
                     _roll = roll_dice(1, faces);
                 }
             }
