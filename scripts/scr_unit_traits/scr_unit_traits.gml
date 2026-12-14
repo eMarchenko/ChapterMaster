@@ -408,21 +408,6 @@ global.astartes_trait_dist = [
         ],
     ],
     [
-        "observant",
-        [
-            99,
-            98,
-        ],
-        {
-            recruit_trial: [
-                [
-                    eTRIALS.HUNTING,
-                    -1,
-                ],
-            ],
-        },
-    ],
-    [
         "technophobe",
         [
             99,
