@@ -303,10 +303,7 @@ try {
             penitorium += 1;
             _unit.alter_loyalty(-1);
             if ((_unit.corruption < 90) && (_unit.corruption > 0)) {
-                var heresy_old = 0, heresy_new = 0;
-                heresy_old = round((_unit.corruption * _unit.corruption) / 50) - 0.5;
-                heresy_new = (heresy_old * 50) / _unit.corruption;
-                _unit.corruption = max(0, heresy_new);
+                _unit.corruption = penitorium_corruption_step(_unit.corruption);
             }
         }
     }

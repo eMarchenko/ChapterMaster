@@ -1,3 +1,30 @@
+/// @desc One turn of penitorium corruption decay. Used by the turn handler and the ETA display.
+/// @param {real} _corruption
+/// @returns {real}
+function penitorium_corruption_step(_corruption) {
+    if (_corruption >= 90 || _corruption <= 0) {
+        return _corruption;
+    }
+    var _heresy_old = round((_corruption * _corruption) / 50) - 0.5;
+    return max(0, (_heresy_old * 50) / _corruption);
+}
+
+/// @desc Number of turns until corruption reaches 0 under the actual decay, or -1 if it never will.
+/// @param {real} _corruption
+/// @returns {real}
+function penitorium_cleansing_turns(_corruption) {
+    if (_corruption >= 90) {
+        return -1;
+    }
+    var _turns = 0;
+    // Each step lowers corruption by at least 25 / corruption, so this ends well before the cap.
+    while (_corruption > 0 && _turns < 1000) {
+        _corruption = penitorium_corruption_step(_corruption);
+        _turns++;
+    }
+    return _turns;
+}
+
 function scr_ui_reclusiam() {
     var romanNumerals = scr_roman_numerals();
     var xx = camera_get_view_x(view_camera[0]);
@@ -88,15 +115,8 @@ function scr_ui_reclusiam() {
         var _stop = min(35, penitorium);
         for (var qp = 0; qp < _stop; qp++) {
             var _unit = jailed_marines[qp];
-            var r_eta = "";
-            if (_unit.corruption > 0) {
-                r_eta = string(round((_unit.corruption * _unit.corruption) / 50));
-                if (_unit.corruption >= 90) {
-                    r_eta = localize("Never");
-                }
-            } else if (_unit.corruption <= 0) {
-                r_eta = "0";
-            }
+            var _eta_turns = penitorium_cleansing_turns(_unit.corruption);
+            var r_eta = _eta_turns < 0 ? localize("Never") : string(_eta_turns);
             var _y = 100 + (qp * 20);
             draw_rectangle(xx + 947, yy + _y, xx + 1577, yy + _y, 1);
             draw_text(xx + 950, yy + _y, localized_name_role(_unit));
