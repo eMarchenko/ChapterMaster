@@ -1,5 +1,5 @@
 /// @function compress_enemy_array
-/// @description Compresses column data arrays by removing gaps left by eliminated entities, processes only the first 20 indices
+/// @description Compresses column data arrays by removing gaps left by eliminated entities, processes slots 1-20
 /// @param {id.Instance} _target_column - The column instance to clean up
 /// @returns {undefined} No return value; modifies target column directly
 function compress_enemy_array(_target_column) {
@@ -48,7 +48,8 @@ function compress_enemy_array(_target_column) {
 
         // Two pointers: _dest is the first empty slot, _src is the slot being inspected.
         // Both move right; every live group found at _src is shifted down to _dest.
-        var _slot_count = 20;
+        // Slots are 1-based and the enemy alarm iterates 1..20 inclusive, so the bound is 21.
+        var _slot_count = 21;
         var _dest = 1;
         for (var _src = 1; _src < _slot_count; _src++) {
             if (dudes_num[_src] <= 0) {
