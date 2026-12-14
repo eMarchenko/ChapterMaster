@@ -304,24 +304,7 @@ function scr_shoot(weapon_index_position, target_object, target_type, damage_dat
                     }
 
                     if (casualties >= 1) {
-                        var iii = 0, found = 0, openz = 0;
-                        for (iii = 0; iii <= 40; iii++) {
-                            iii += 1;
-                            if (found == 0) {
-                                if ((obj_ncombat.dead_ene[iii] == "") && (openz == 0)) {
-                                    openz = iii;
-                                }
-                                if ((obj_ncombat.dead_ene[iii] == target_object.dudes[target_type]) && (found == 0)) {
-                                    found = iii;
-                                    obj_ncombat.dead_ene_n[obj_ncombat.dead_enemies] += casualties;
-                                }
-                            }
-                        }
-                        if (found == 0) {
-                            obj_ncombat.dead_enemies += 1;
-                            obj_ncombat.dead_ene[openz] = string(target_object.dudes[target_type]);
-                            obj_ncombat.dead_ene_n[openz] = casualties;
-                        }
+                        record_enemy_casualties(target_object.dudes[target_type], casualties);
                     }
 
                     var k = 0;
@@ -370,26 +353,7 @@ function scr_shoot(weapon_index_position, target_object, target_type, damage_dat
                                     }
 
                                     if ((casualties2 >= 1) && (shots_fired > 0)) {
-                                        var iii = 0;
-                                        var found = 0;
-                                        var openz = 0;
-                                        repeat (40) {
-                                            iii += 1;
-                                            if (found == 0) {
-                                                if ((obj_ncombat.dead_ene[iii] == "") && (openz == 0)) {
-                                                    openz = iii;
-                                                }
-                                                if ((obj_ncombat.dead_ene[iii] == target_object.dudes[godd]) && (found == 0)) {
-                                                    found = iii;
-                                                    obj_ncombat.dead_ene_n[found] += casualties2;
-                                                }
-                                            }
-                                        }
-                                        if (found == 0) {
-                                            obj_ncombat.dead_enemies += 1;
-                                            obj_ncombat.dead_ene[openz] = string(target_object.dudes[godd]);
-                                            obj_ncombat.dead_ene_n[openz] = casualties2;
-                                        }
+                                        record_enemy_casualties(target_object.dudes[godd], casualties2);
 
                                         target_object.dudes_num[godd] -= casualties2;
                                         obj_ncombat.enemy_forces -= casualties2;
@@ -478,4 +442,26 @@ function resolve_group_hits(_damage_per_weapon, _armour_pierce, _target_object, 
         casualties: _casualties,
         shots_to_clear: _shots_to_clear,
     };
+}
+
+/// @description Adds casualties of one enemy type to the battle's dead-enemy log, reusing the existing entry for that type if there is one.
+/// @param {String} _name Enemy type name (the `dudes` entry).
+/// @param {Real} _count Number of casualties to add.
+function record_enemy_casualties(_name, _count) {
+    var _name_str = string(_name);
+    var _free = 0;
+    for (var _i = 1; _i <= 40; _i++) {
+        if (obj_ncombat.dead_ene[_i] == _name_str) {
+            obj_ncombat.dead_ene_n[_i] += _count;
+            return;
+        }
+        if (_free == 0 && obj_ncombat.dead_ene[_i] == "") {
+            _free = _i;
+        }
+    }
+    if (_free > 0) {
+        obj_ncombat.dead_enemies += 1;
+        obj_ncombat.dead_ene[_free] = _name_str;
+        obj_ncombat.dead_ene_n[_free] = _count;
+    }
 }
