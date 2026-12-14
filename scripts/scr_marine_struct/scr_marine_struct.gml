@@ -857,7 +857,7 @@ function TTRPG_stats(faction, comp, mar, class = "marine", other_spawn_data = {}
 
     static calculate_death = function(death_threshold = 25, death_random = 50, apothecary = true, death_type = "normal") {
         dies = false;
-        death_random += luck;
+        // Luck only raises the survival threshold; adding it to the roll range as well cancelled it out.
         death_threshold += luck;
         if (death_type == "normal") {
             death_threshold += constitution / 10;
@@ -866,10 +866,10 @@ function TTRPG_stats(faction, comp, mar, class = "marine", other_spawn_data = {}
             }
         }
         var chance = irandom(death_random);
-        if (death_random > death_threshold) {
+        if (chance > death_threshold) {
             dies = true;
         }
-        return false;
+        return dies;
     };
 
     /// @param {string} _area
