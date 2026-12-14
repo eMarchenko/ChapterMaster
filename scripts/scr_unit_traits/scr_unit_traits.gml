@@ -1032,26 +1032,26 @@ function scr_marine_trait_spawning(distribution_set) {
                 if (!struct_exists(dist_modifiers, key)) {
                     continue;
                 }
-                var mod = dist_modifiers[$ key];
+                var condition = dist_modifiers[$ key];
                 var is_met = false;
                 switch (key) {
                     case "disadvantage":
-                        is_met = scr_has_disadv(mod[0]);
+                        is_met = scr_has_disadv(condition[0]);
                         break;
                     case "advantage":
-                        is_met = scr_has_adv(mod[0]);
+                        is_met = scr_has_adv(condition[0]);
                         break;
                     case "progenitor":
-                        is_met = obj_ini.progenitor == mod[0];
+                        is_met = obj_ini.progenitor == condition[0];
                         break;
                     case "chapter_name":
-                        is_met = global.chapter_name == mod[0];
+                        is_met = global.chapter_name == condition[0];
                         break;
                 }
                 if (is_met) {
-                    dist_rate = mod[1]; //apply new modifier rate
+                    dist_rate = condition[1]; //apply new modifier rate
                 }
-                if (is_state_required(mod)) {
+                if (is_state_required(condition)) {
                     has_required = true;
                     if (is_met) {
                         required_met = true;
