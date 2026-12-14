@@ -46,7 +46,7 @@ function compress_enemy_array(_target_column) {
             },
         ];
 
-        // Single pass with two pointers: _dest is the first empty slot, _src is the slot being inspected.
+        // Two pointers: _dest is the first empty slot, _src is the slot being inspected.
         // Both move right; every live group found at _src is shifted down to _dest.
         var _slot_count = 20;
         var _dest = 1;
@@ -57,10 +57,16 @@ function compress_enemy_array(_target_column) {
             if (_src != _dest) {
                 for (var j = 0; j < array_length(_data_arrays); j++) {
                     _data_arrays[j].arr[_dest] = _data_arrays[j].arr[_src];
-                    _data_arrays[j].arr[_src] = _data_arrays[j].def;
                 }
             }
             _dest++;
+        }
+
+        // Everything from _dest onwards is now free: reset it to defaults.
+        for (var _slot = _dest; _slot < _slot_count; _slot++) {
+            for (var j = 0; j < array_length(_data_arrays); j++) {
+                _data_arrays[j].arr[_slot] = _data_arrays[j].def;
+            }
         }
     }
 }
