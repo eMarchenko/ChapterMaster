@@ -127,29 +127,28 @@ function scr_kill_ship(index) {
             array_delete(ship_contents, index, 1);
             array_delete(ship_turrets, index, 1);
 
-            if (!in_warp) {
-                if (_nearest_star != noone) {
-                    while (array_length(_units_on_ship) > 0) {
-                        _unit = array_pop(_units_on_ship);
-                        if (irandom(100) > 100 - _unit.luck) {
-                            _unit.unload(irandom_range(1, _nearest_star.planets), _nearest_star);
-                        }
-                    }
-                }
-            }
+            var _can_evacuate = !in_warp && _nearest_star != noone && _nearest_star.planets > 0;
             for (var i = 0; i < array_length(_units_on_ship); i++) {
                 _unit = _units_on_ship[i];
                 if (!is_struct(_unit)) {
                     continue;
                 }
-                // The ship arrays already shrank: invalidate the unit's location so
-                // clear_bearer() drops its artifacts at the destroyed ship's location
-                // instead of the ship that now occupies the stale index.
+                // The ship arrays already shrank, so the unit's old ship index is stale:
+                // invalidate it and never route through unload(), which would resolve it
+                // to a different ship (or an out-of-range one).
                 _unit.ship_location = -1;
                 if (_nearest_star != noone) {
                     _unit.location_string = _nearest_star.name;
                 } else {
                     _unit.location_string = "";
+                }
+                // Each remaining passenger is either evacuated or killed, exactly once.
+                if (_can_evacuate && irandom(100) > 100 - _unit.luck) {
+                    var _planet = irandom_range(1, _nearest_star.planets);
+                    _unit.planet_location = _planet;
+                    _unit.get_unit_size();
+                    _nearest_star.p_player[_planet] += _unit.size;
+                    continue;
                 }
                 _unit.kill(false, false);
             }
