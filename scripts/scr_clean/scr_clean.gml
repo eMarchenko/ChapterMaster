@@ -1,5 +1,5 @@
 /// @function compress_enemy_array
-/// @description Compresses column data arrays by removing gaps left by eliminated entities, processes only the first 20 indices
+/// @description Compresses column data arrays by removing gaps left by eliminated entities, processes slots 1-20
 /// @param {id.Instance} _target_column - The column instance to clean up
 /// @returns {undefined} No return value; modifies target column directly
 function compress_enemy_array(_target_column) {
@@ -40,34 +40,33 @@ function compress_enemy_array(_target_column) {
                 arr: dudes_damage,
                 def: 0,
             },
+            {
+                arr: dudes_dr,
+                def: 1,
+            },
         ];
 
-        // Track which slots are empty
-        var _empty_slots = array_create(20, false);
-        for (var i = 1; i < array_length(_empty_slots); i++) {
-            if (dudes_num[i] <= 0) {
-                _empty_slots[i] = true;
+        // Two pointers: _dest is the first empty slot, _src is the slot being inspected.
+        // Both move right; every live group found at _src is shifted down to _dest.
+        // Slots are 1-based and the enemy alarm iterates 1..20 inclusive, so the bound is 21.
+        var _slot_count = 21;
+        var _dest = 1;
+        for (var _src = 1; _src < _slot_count; _src++) {
+            if (dudes_num[_src] <= 0) {
+                continue;
             }
+            if (_src != _dest) {
+                for (var j = 0; j < array_length(_data_arrays); j++) {
+                    _data_arrays[j].arr[_dest] = _data_arrays[j].arr[_src];
+                }
+            }
+            _dest++;
         }
 
-        // Compress arrays using a pointer that doesn't restart from beginning
-        var pos = 1;
-        while (pos < array_length(_empty_slots) - 1) {
-            if (_empty_slots[pos] && !_empty_slots[pos + 1]) {
-                // Move data from position pos+1 to pos
-                for (var j = 0; j < array_length(_data_arrays); j++) {
-                    _data_arrays[j].arr[pos] = _data_arrays[j].arr[pos + 1];
-                    _data_arrays[j].arr[pos + 1] = _data_arrays[j].def;
-                }
-                _empty_slots[pos] = false;
-                _empty_slots[pos + 1] = true;
-
-                // Only backtrack if we're not at the beginning
-                if (pos > 1) {
-                    pos--; // Check this position again in case we need to shift more
-                }
-            } else {
-                pos++; // Move to next position
+        // Everything from _dest onwards is now free: reset it to defaults.
+        for (var _slot = _dest; _slot < _slot_count; _slot++) {
+            for (var j = 0; j < array_length(_data_arrays); j++) {
+                _data_arrays[j].arr[_slot] = _data_arrays[j].def;
             }
         }
     }
