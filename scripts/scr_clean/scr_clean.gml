@@ -46,33 +46,21 @@ function compress_enemy_array(_target_column) {
             },
         ];
 
-        // Track which slots are empty
-        var _empty_slots = array_create(20, false);
-        for (var i = 1; i < array_length(_empty_slots); i++) {
-            if (dudes_num[i] <= 0) {
-                _empty_slots[i] = true;
+        // Single pass with two pointers: _dest is the first empty slot, _src is the slot being inspected.
+        // Both move right; every live group found at _src is shifted down to _dest.
+        var _slot_count = 20;
+        var _dest = 1;
+        for (var _src = 1; _src < _slot_count; _src++) {
+            if (dudes_num[_src] <= 0) {
+                continue;
             }
-        }
-
-        // Compress arrays using a pointer that doesn't restart from beginning
-        var pos = 1;
-        while (pos < array_length(_empty_slots) - 1) {
-            if (_empty_slots[pos] && !_empty_slots[pos + 1]) {
-                // Move data from position pos+1 to pos
+            if (_src != _dest) {
                 for (var j = 0; j < array_length(_data_arrays); j++) {
-                    _data_arrays[j].arr[pos] = _data_arrays[j].arr[pos + 1];
-                    _data_arrays[j].arr[pos + 1] = _data_arrays[j].def;
+                    _data_arrays[j].arr[_dest] = _data_arrays[j].arr[_src];
+                    _data_arrays[j].arr[_src] = _data_arrays[j].def;
                 }
-                _empty_slots[pos] = false;
-                _empty_slots[pos + 1] = true;
-
-                // Only backtrack if we're not at the beginning
-                if (pos > 1) {
-                    pos--; // Check this position again in case we need to shift more
-                }
-            } else {
-                pos++; // Move to next position
             }
+            _dest++;
         }
     }
 }
