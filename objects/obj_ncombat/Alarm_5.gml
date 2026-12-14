@@ -52,8 +52,8 @@ if (defeat == 0) {
 
         if (_unit.base_group == "astartes") {
             if (!_unit.gene_seed_mutations[$ "membrane"]) {
-                var survival_mod = _unit.luck * -1;
-                survival_mod += _unit.hp() * -1;
+                // hp() is negative for a downed unit: luck helps, deeper negative HP hurts.
+                var survival_mod = _unit.luck + _unit.hp();
 
                 var survival_test = global.character_tester.standard_test(_unit, "constitution", survival_mod);
                 if (survival_test[0]) {
