@@ -2805,10 +2805,20 @@ function add_unit_to_company(ttrpg_name, company, role_id, wep1 = "default", wep
         spawn_unit.add_trait("soft_target");
     }
     if (is_specialist(role_id, SPECIALISTS_LIBRARIANS)) {
-        if (scr_has_adv("Favoured By The Warp") && (roll_dice_unit(spawn_unit, 1, 6, "high") >= 4)) {
-            spawn_unit.add_trait("favoured_by_the_warp");
-        } else if (roll_dice_unit(spawn_unit, 1, 10, "high") == 10) {
-            spawn_unit.add_trait("favoured_by_the_warp");
+        // Librarians may already have the trait from the general trait distribution (10% with the
+        // advantage). For the rest, roll 4/9 so that the overall chance with the advantage is
+        // 0.1 + 0.9 * 4/9 = 50%. Without the advantage the chance stays at 10%.
+        // Luck grants one extra attempt with a chance equal to the luck stat.
+        if (!spawn_unit.has_trait("favoured_by_the_warp")) {
+            var _has_favoured_adv = scr_has_adv("Favoured By The Warp");
+            var _attempts = (irandom_range(1, 100) <= spawn_unit.luck) ? 2 : 1;
+            repeat (_attempts) {
+                var _favoured = _has_favoured_adv ? (irandom(8) < 4) : (irandom(9) == 9);
+                if (_favoured) {
+                    spawn_unit.add_trait("favoured_by_the_warp");
+                    break;
+                }
+            }
         }
 
         if (role_id == eROLE.LIBRARIAN) {
