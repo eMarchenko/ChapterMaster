@@ -496,7 +496,7 @@ global.astartes_trait_dist = [
             298,
         ],
         {
-            "disadvantage": [
+            "advantage": [
                 "Favoured By The Warp",
                 [
                     10,
