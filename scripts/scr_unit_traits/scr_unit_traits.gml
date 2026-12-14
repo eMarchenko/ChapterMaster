@@ -794,8 +794,6 @@ global.astartes_trait_dist = [
                     eTRIALS.BLOODDUEL,
                     1,
                 ],
-            ],
-            recruit_trial: [
                 [
                     eTRIALS.CHALLENGE,
                     -1,
