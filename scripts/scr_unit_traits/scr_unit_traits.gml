@@ -1007,14 +1007,11 @@ global.astartes_trait_dist = [
 ];
 
 function scr_marine_trait_spawning(distribution_set) {
+    // A modifier entry may carry a third element "required". Conditions flagged this way are
+    // OR-ed: the trait can only spawn if at least one of them is met. Other modifiers
+    // (e.g. recruit_world_type) never lift this block.
     function is_state_required(mod_area) {
-        is_required = false;
-        if (array_length(mod_area) > 2) {
-            if (mod_area[2] == "require") {
-                is_required = true;
-            }
-        }
-        return is_required;
+        return array_length(mod_area) > 2 && mod_area[2] == "required";
     }
     for (var i = 0; i < array_length(distribution_set); i++) {
         //standard distribution for trait
@@ -1027,45 +1024,42 @@ function scr_marine_trait_spawning(distribution_set) {
             var dist_modifiers = variable_clone(distribution_set[i][2]);
             var dist_rate = [];
             array_copy(dist_rate, 0, distribution_set[i][1], 0, array_length(distribution_set[i][1]));
-            if (struct_exists(dist_modifiers, "disadvantage")) {
-                if (scr_has_disadv(dist_modifiers[$ "disadvantage"][0])) {
-                    dist_rate = dist_modifiers[$ "disadvantage"][1]; //apply new modifier rate
-                } else if (is_state_required(dist_modifiers[$ "disadvantage"])) {
-                    dist_rate = [
-                        0,
-                        0,
-                    ];
+            var has_required = false;
+            var required_met = false;
+            var condition_keys = ["disadvantage", "advantage", "progenitor", "chapter_name"];
+            for (var k = 0; k < array_length(condition_keys); k++) {
+                var key = condition_keys[k];
+                if (!struct_exists(dist_modifiers, key)) {
+                    continue;
+                }
+                var mod = dist_modifiers[$ key];
+                var is_met = false;
+                switch (key) {
+                    case "disadvantage":
+                        is_met = scr_has_disadv(mod[0]);
+                        break;
+                    case "advantage":
+                        is_met = scr_has_adv(mod[0]);
+                        break;
+                    case "progenitor":
+                        is_met = obj_ini.progenitor == mod[0];
+                        break;
+                    case "chapter_name":
+                        is_met = global.chapter_name == mod[0];
+                        break;
+                }
+                if (is_met) {
+                    dist_rate = mod[1]; //apply new modifier rate
+                }
+                if (is_state_required(mod)) {
+                    has_required = true;
+                    if (is_met) {
+                        required_met = true;
+                    }
                 }
             }
-            if (struct_exists(dist_modifiers, "advantage")) {
-                if (scr_has_adv(dist_modifiers[$ "advantage"][0])) {
-                    dist_rate = dist_modifiers[$ "advantage"][1]; //apply new modifier rate
-                } else if (is_state_required(dist_modifiers[$ "advantage"])) {
-                    dist_rate = [
-                        0,
-                        0,
-                    ];
-                }
-            }
-            if (struct_exists(dist_modifiers, "progenitor")) {
-                if (obj_ini.progenitor == dist_modifiers[$ "progenitor"][0]) {
-                    dist_rate = dist_modifiers[$ "progenitor"][1];
-                } else if (is_state_required(dist_modifiers[$ "progenitor"])) {
-                    dist_rate = [
-                        0,
-                        0,
-                    ];
-                }
-            }
-            if (struct_exists(dist_modifiers, "chapter_name")) {
-                if (global.chapter_name == dist_modifiers[$ "chapter_name"][0]) {
-                    dist_rate = dist_modifiers[$ "chapter_name"][1];
-                } else if (is_state_required(dist_modifiers[$ "chapter_name"])) {
-                    dist_rate = [
-                        0,
-                        0,
-                    ];
-                }
+            if (has_required && !required_met) {
+                continue;
             }
             if (struct_exists(spawn_data, "recruit_data")) {
                 var recruit_world_data = spawn_data.recruit_data;
