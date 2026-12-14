@@ -844,11 +844,11 @@ global.astartes_trait_dist = [
                     -6,
                 ],
                 [
-                    "hive",
+                    "Hive",
                     -2,
                 ],
                 [
-                    "ice",
+                    "Ice",
                     1,
                 ],
             ],
