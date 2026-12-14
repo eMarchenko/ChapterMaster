@@ -40,6 +40,10 @@ function compress_enemy_array(_target_column) {
                 arr: dudes_damage,
                 def: 0,
             },
+            {
+                arr: dudes_dr,
+                def: 1,
+            },
         ];
 
         // Track which slots are empty
