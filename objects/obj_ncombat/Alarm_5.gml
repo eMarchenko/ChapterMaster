@@ -33,11 +33,9 @@ if (defeat == 0) {
         var _unit_id = _candidate.id;
         var _unit = _candidate.unit;
         var _unit_role = _unit.role();
-        var _constitution_test_mod = _unit.hp() * -1;
-        var _constitution_test = global.character_tester.standard_test(_unit, "constitution", _constitution_test_mod);
 
         if (unit_recovery_score > 0) {
-            _unit.update_health(_constitution_test[1]);
+            _unit.add_or_sub_health(_unit.constitution + irandom_range(1, 100));
             _column_id.marine_dead[_unit_id] = false;
             unit_recovery_score--;
             units_saved_count++;
