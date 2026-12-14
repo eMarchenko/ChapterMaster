@@ -7,8 +7,8 @@ global.astartes_trait_dist = [
     [
         "beast_slayer",
         [
-            500,
             499,
+            498,
         ],
         {
             recruit_world_type: [
@@ -56,8 +56,8 @@ global.astartes_trait_dist = [
     [
         "very_hard_to_kill",
         [
-            400,
-            397,
+            399,
+            396,
         ],
         {
             recruit_world_type: [
@@ -130,8 +130,8 @@ global.astartes_trait_dist = [
     [
         "scholar",
         [
-            150,
-            148,
+            149,
+            147,
         ],
         {
             recruit_world_type: [
@@ -219,8 +219,8 @@ global.astartes_trait_dist = [
             chapter_name: [
                 "Space Wolves",
                 [
-                    200,
-                    190,
+                    199,
+                    189,
                 ],
             ],
             recruit_trial: [
@@ -234,8 +234,8 @@ global.astartes_trait_dist = [
     [
         "brute",
         [
-            200,
-            198,
+            199,
+            197,
         ],
         {
             recruit_world_type: [
@@ -417,8 +417,8 @@ global.astartes_trait_dist = [
             "progenitor": [
                 ePROGENITOR.IRON_HANDS,
                 [
-                    1000,
                     999,
+                    998,
                 ],
             ],
             recruit_world_type: [
@@ -476,8 +476,8 @@ global.astartes_trait_dist = [
             chapter_name: [
                 "Space Wolves",
                 [
-                    100,
-                    70,
+                    99,
+                    69,
                 ],
             ],
         },
@@ -582,8 +582,8 @@ global.astartes_trait_dist = [
             "advantage": [
                 "Devastator Doctrine",
                 [
-                    300,
-                    100,
+                    299,
+                    99,
                 ],
             ],
         },
@@ -598,8 +598,8 @@ global.astartes_trait_dist = [
             "advantage": [
                 "Assault Doctrine",
                 [
-                    300,
-                    100,
+                    299,
+                    99,
                 ],
             ],
             recruit_trial: [
@@ -624,8 +624,8 @@ global.astartes_trait_dist = [
             "advantage": [
                 "Lightning Warriors",
                 [
-                    300,
-                    100,
+                    299,
+                    99,
                 ],
             ],
         },
@@ -640,8 +640,8 @@ global.astartes_trait_dist = [
             "advantage": [
                 "Psyker Intolerant",
                 [
-                    300,
-                    200,
+                    299,
+                    199,
                 ],
             ],
             recruit_world_type: [
@@ -661,15 +661,15 @@ global.astartes_trait_dist = [
     [
         "faithless",
         [
-            1000,
-            980,
+            999,
+            979,
         ],
         {
             "disadvantage": [
                 "Small Reclusiam",
                 [
-                    1000,
-                    50,
+                    999,
+                    49,
                 ],
                 "required",
             ],
@@ -678,23 +678,23 @@ global.astartes_trait_dist = [
     [
         "flesh_is_weak",
         [
-            1000,
             999,
+            998,
         ],
         {
             "advantage": [
                 "Tech-Cult Religion",
                 [
-                    1000,
-                    600,
+                    999,
+                    599,
                 ],
                 "required",
             ],
             progenitor: [
                 ePROGENITOR.IRON_HANDS,
                 [
-                    1000,
-                    800,
+                    999,
+                    799,
                 ],
                 "required",
             ],
@@ -870,8 +870,8 @@ global.astartes_trait_dist = [
             chapter_name: [
                 "Dark Angels",
                 [
-                    500,
-                    0,
+                    499,
+                    -1,
                 ],
             ],
         },
@@ -886,8 +886,8 @@ global.astartes_trait_dist = [
             chapter_name: [
                 "White Scars",
                 [
-                    500,
-                    0,
+                    499,
+                    -1,
                 ],
             ],
         },
@@ -902,8 +902,8 @@ global.astartes_trait_dist = [
             chapter_name: [
                 "Space Wolves",
                 [
-                    500,
-                    0,
+                    499,
+                    -1,
                 ],
             ],
         },
@@ -918,8 +918,8 @@ global.astartes_trait_dist = [
             chapter_name: [
                 "Imperial Fists",
                 [
-                    500,
-                    0,
+                    499,
+                    -1,
                 ],
             ],
         },
@@ -934,8 +934,8 @@ global.astartes_trait_dist = [
             chapter_name: [
                 "Blood Angels",
                 [
-                    500,
-                    0,
+                    499,
+                    -1,
                 ],
             ],
         },
@@ -950,8 +950,8 @@ global.astartes_trait_dist = [
             chapter_name: [
                 "Iron Hands",
                 [
-                    500,
-                    0,
+                    499,
+                    -1,
                 ],
             ],
         },
@@ -966,8 +966,8 @@ global.astartes_trait_dist = [
             chapter_name: [
                 "Ultramarines",
                 [
-                    500,
-                    0,
+                    499,
+                    -1,
                 ],
             ],
         },
@@ -982,8 +982,8 @@ global.astartes_trait_dist = [
             chapter_name: [
                 "Salamanders",
                 [
-                    500,
-                    0,
+                    499,
+                    -1,
                 ],
             ],
         },
@@ -998,8 +998,8 @@ global.astartes_trait_dist = [
             chapter_name: [
                 "Raven Guard",
                 [
-                    500,
-                    0,
+                    499,
+                    -1,
                 ],
             ],
         },
