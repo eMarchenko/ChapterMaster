@@ -331,11 +331,13 @@ function scr_shoot(weapon_index_position, target_object, target_type, damage_dat
 
                     if (target_object.dudes_num[target_type] - casualties < 0) {
                         overkill = casualties - target_object.dudes_num[target_type];
-                        // Damage and shots left after the whole first group has been wiped out.
+                        // The wiped group absorbed its whole HP pool. final_hit_damage_value is already reduced by
+                        // armour and resistance, so convert the absorbed damage back to raw weapon damage before
+                        // subtracting; the next group applies its own armour and resistance to what is left.
                         var _group_hp_pool = target_object.dudes_num[target_type] * target_object.dudes_hp[target_type];
-                        damage_remaining = max(0, c - _group_hp_pool);
-                        var _shots_consumed = (final_hit_damage_value > 0) ? ceil(_group_hp_pool / final_hit_damage_value) : shots_fired;
-                        shots_remaining = max(0, shots_fired - _shots_consumed);
+                        var _absorbed_damage = (final_hit_damage_value > 0) ? (_group_hp_pool / final_hit_damage_value) * damage_per_weapon : shots_fired * damage_per_weapon;
+                        damage_remaining = max(0, (shots_fired * damage_per_weapon) - _absorbed_damage);
+                        shots_remaining = round(damage_remaining / damage_per_weapon);
                     }
 
                     if (target_object.dudes_num[target_type] - casualties < 0) {
@@ -462,7 +464,7 @@ function scr_shoot(weapon_index_position, target_object, target_type, damage_dat
                                         var _group_cleared = (casualties2 >= target_object.dudes_num[godd]);
                                         var _shots_used = (b2 > 0) ? ceil((casualties2 * target_object.dudes_hp[godd]) / b2) : shots_remaining;
                                         shots_remaining = max(0, shots_remaining - _shots_used);
-                                        damage_remaining = max(0, damage_remaining - (casualties2 * target_object.dudes_hp[godd]));
+                                        damage_remaining = max(0, damage_remaining - (_shots_used * damage_per_weapon)); // raw damage, like the budget itself
                                         if (!_group_cleared) {
                                             // The budget ran out inside this group.
                                             shots_remaining = 0;
