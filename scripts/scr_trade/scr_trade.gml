@@ -274,7 +274,7 @@ function TradeAttempt(diplomacy) constructor {
 
     static attempt_trade = function() {
         calculate_deal_chance();
-        var attempt_rand = roll_dice_chapter(1, 100, "high");
+        var attempt_rand = roll_dice_chapter(1, 100, "low");
         var _success = attempt_rand <= deal_chance;
         if (_success) {
             _success = find_trade_locations();
