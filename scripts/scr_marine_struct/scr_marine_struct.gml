@@ -195,7 +195,7 @@ function TTRPG_stats(faction, comp, mar, class = "marine", other_spawn_data = {}
 
     //takes dict and plumbs dict values into unit struct
     if (array_contains(variable_struct_get_names(global.base_stats), class)) {
-        move_data_to_current_scope(global.base_stats[$ class], true);
+        move_data_to_current_scope(variable_clone(global.base_stats[$ class]), true); // clone so per-unit mutable arrays (e.g. traits) never alias the shared template
     }
 
     var _stats = [
